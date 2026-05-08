@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sam — Software Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: rgba(255,255,255,0.07);
+    --accent: #5fffb0;
+    --accent2: #3de8ff;
+    --text: #f0f0f6;
+    --muted: #7e7e99;
+    --card-bg: #13131a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: .5;
+  }
+
+  /* ── GLOW BLOBS ── */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: .18;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob-1 { width: 500px; height: 500px; background: var(--accent); top: -120px; right: -80px; }
+  .blob-2 { width: 400px; height: 400px; background: var(--accent2); bottom: 10%; left: -100px; }
+
+  /* ── LAYOUT ── */
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+  /* ── NAV ── */
+  nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.6rem 2rem;
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,.82);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.15rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: .88rem; font-weight: 400;
+    letter-spacing: 0.04em;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 9rem 2rem 6rem;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .5rem;
+    font-size: .78rem; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--accent);
+    border: 1px solid rgba(95,255,176,.25);
+    padding: .3rem .8rem; border-radius: 100px;
+    margin-bottom: 2rem;
+    animation: fadeUp .7s ease both;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 800; line-height: 1.04;
+    letter-spacing: -0.03em;
+    animation: fadeUp .7s .1s ease both;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p {
+    max-width: 540px;
+    color: var(--muted); font-size: 1.1rem;
+    margin-top: 1.4rem;
+    animation: fadeUp .7s .2s ease both;
+  }
+  .hero-cta {
+    margin-top: 2.5rem;
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp .7s .3s ease both;
+  }
+  .btn {
+    padding: .75rem 1.6rem;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .9rem; font-weight: 500;
+    cursor: pointer; text-decoration: none;
+    transition: all .22s;
+    display: inline-flex; align-items: center; gap: .5rem;
+  }
+  .btn-primary {
+    background: var(--accent); color: #0a0a0f;
+    border: none;
+  }
+  .btn-primary:hover { background: #7fffbf; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(95,255,176,.3); }
+  .btn-ghost {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,.25); transform: translateY(-2px); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-label {
+    font-size: .75rem; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--accent);
+    font-weight: 500; margin-bottom: .6rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 700; letter-spacing: -.025em;
+    line-height: 1.15;
+  }
+  .section-sub {
+    color: var(--muted); font-size: .98rem; margin-top: .6rem;
+  }
+  section { padding: 6rem 0; }
+
+  /* ── PROJECTS ── */
+  .projects-header { margin-bottom: 3rem; }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .project-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.8rem;
+    position: relative; overflow: hidden;
+    transition: transform .25s, border-color .25s, box-shadow .25s;
+    display: flex; flex-direction: column; gap: .9rem;
+    text-decoration: none; color: inherit; cursor: pointer;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(95,255,176,.04) 0%, transparent 60%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .project-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(95,255,176,.3);
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  }
+  .project-card:hover::before { opacity: 1; }
+
+  .project-num {
+    font-family: 'Syne', sans-serif;
+    font-size: .7rem; color: var(--accent);
+    letter-spacing: .1em; font-weight: 600;
+  }
+  .project-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+  .project-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem; font-weight: 700;
+    letter-spacing: -.01em;
+  }
+  .project-desc {
+    color: var(--muted); font-size: .875rem; flex: 1;
+  }
+  .project-link {
+    display: inline-flex; align-items: center; gap: .4rem;
+    color: var(--accent); font-size: .82rem;
+    font-weight: 500; text-decoration: none;
+    letter-spacing: .02em;
+    transition: gap .2s;
+    margin-top: .3rem;
+  }
+  .project-link:hover { gap: .7rem; }
+  .project-link svg { flex-shrink: 0; }
+
+  .projects-note {
+    margin-top: 2.5rem;
+    padding: 1.2rem 1.6rem;
+    border: 1px dashed rgba(95,255,176,.2);
+    border-radius: 10px;
+    color: var(--muted); font-size: .88rem;
+    text-align: center;
+  }
+  .projects-note strong { color: var(--accent); }
+
+  /* ── INDUSTRIES ── */
+  .industries { padding: 5rem 0; }
+  .industries-grid {
+    display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.2rem;
+  }
+  .industry-pill {
+    padding: .55rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: .85rem; color: var(--muted);
+    background: var(--card-bg);
+    display: flex; align-items: center; gap: .5rem;
+    transition: all .2s;
+  }
+  .industry-pill:hover {
+    border-color: rgba(95,255,176,.35);
+    color: var(--text);
+    background: rgba(95,255,176,.05);
+  }
+  .industry-pill span { font-size: 1rem; }
+
+  /* ── BRANDS ── */
+  .brands { padding: 5rem 0; }
+  .brands-intro { margin-bottom: 2.5rem; }
+  .brands-row {
+    display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center;
+  }
+  .brand-logo {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: .9rem 1.6rem;
+    font-family: 'Syne', sans-serif;
+    font-size: .9rem; font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--muted);
+    transition: all .22s;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .brand-logo:hover {
+    color: var(--text);
+    border-color: rgba(255,255,255,.18);
+    background: var(--surface2);
+  }
+  .brand-more {
+    color: var(--muted); font-size: .82rem;
+    padding: .9rem 1rem;
+    letter-spacing: .04em;
+  }
+
+  /* ── CONTACT ── */
+  .contact-box {
+    background: linear-gradient(135deg, rgba(95,255,176,.06), rgba(61,232,255,.04));
+    border: 1px solid rgba(95,255,176,.15);
+    border-radius: 20px;
+    padding: 4rem 3rem;
+    text-align: center;
+  }
+  .contact-box h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 700; letter-spacing: -.025em;
+    margin-bottom: .8rem;
+  }
+  .contact-box p { color: var(--muted); max-width: 440px; margin: 0 auto 2rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted); font-size: .8rem;
+    position: relative; z-index: 1;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid var(--border); }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity .65s ease, transform .65s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media(max-width:640px) {
+    nav { padding: 1.2rem 1.2rem; }
+    .hero { padding: 6rem 1.2rem 4rem; }
+    .wrap { padding: 0 1.2rem; }
+    .contact-box { padding: 2.5rem 1.4rem; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">sam<span>.</span>dev</div>
+  <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#brands">Brands</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Available for new projects</div>
+  <h1>Hi, I'm <em>Sam</em> 👋</h1>
+  <p>Software Engineer specialising in business automation and integrations. I build web apps that make operations faster, smarter, and more connected.</p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn btn-primary">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h20M13 6l6 6-6 6"/></svg>
+      View my work
+    </a>
+    <a href="#contact" class="btn btn-ghost">Let's talk</a>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="wrap">
+    <div class="projects-header reveal">
+      <p class="section-label">Selected Work</p>
+      <h2 class="section-title">Things I've Built</h2>
+      <p class="section-sub">A small window into the work — there's plenty more where this came from.</p>
+    </div>
+
+    <div class="projects-grid">
+
+      <a href="https://techyrex.github.io/zawadi.careers.github.io/" target="_blank" rel="noopener" class="project-card reveal">
+        <div class="project-num">01</div>
+        <div class="project-icon">🧭</div>
+        <div class="project-name">Zawadi Careers</div>
+        <p class="project-desc">A careers and recruitment platform connecting talent with opportunities. Clean UX built for job seekers and employers alike.</p>
+        <span class="project-link">
+          Visit project
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a href="https://techyrex.github.io/websayit.github.io/" target="_blank" rel="noopener" class="project-card reveal">
+        <div class="project-num">03</div>
+        <div class="project-icon">✨</div>
+        <div class="project-name">Soulaze</div>
+        <p class="project-desc">A soulful platform for self-expression and community. Lets users craft and share meaningful content with a warm, engaging interface.</p>
+        <span class="project-link">
+          Visit project
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a href="https://techyrex.github.io/invoice.github.io/" target="_blank" rel="noopener" class="project-card reveal">
+        <div class="project-num">02</div>
+        <div class="project-icon">🧾</div>
+        <div class="project-name">Zawadi Invoice</div>
+        <p class="project-desc">A lightweight invoicing tool that helps small businesses generate, manage, and send professional invoices without friction.</p>
+        <span class="project-link">
+          Visit project
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a href="https://techyrex.github.io/dixcuss.github.io/" target="_blank" rel="noopener" class="project-card reveal">
+        <div class="project-num">04</div>
+        <div class="project-icon">💬</div>
+        <div class="project-name">Dixcuss</div>
+        <p class="project-desc">A community discussion platform built for structured conversations. Think forums, reimagined — clean, modern, and easy to navigate.</p>
+        <span class="project-link">
+          Visit project
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+    </div>
+
+    <div class="projects-note reveal">
+      <strong>Psst — </strong> These are just a handful. I've shipped many more across different domains and industries. Reach out to explore the full catalogue.
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- INDUSTRIES -->
+<section class="industries">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="section-label">Experience Across</p>
+      <h2 class="section-title">Industries I've Worked In</h2>
+    </div>
+    <div class="industries-grid reveal">
+      <div class="industry-pill"><span>🚛</span> Transport & Logistics</div>
+      <div class="industry-pill"><span>🌾</span> Agriculture</div>
+      <div class="industry-pill"><span>🛒</span> E-commerce</div>
+      <div class="industry-pill"><span>💼</span> Recruitment & HR</div>
+      <div class="industry-pill"><span>💳</span> Fintech & Invoicing</div>
+      <div class="industry-pill"><span>🏢</span> Business Automation</div>
+      <div class="industry-pill"><span>🌐</span> Community & Social</div>
+      <div class="industry-pill"><span>⚙️</span> Integrations & APIs</div>
+      <div class="industry-pill"><span>➕</span> & many more</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- BRANDS -->
+<section id="brands" class="brands">
+  <div class="wrap">
+    <div class="brands-intro reveal">
+      <p class="section-label">Trusted By</p>
+      <h2 class="section-title">Brands I've Worked With</h2>
+      <p class="section-sub">From startups to growing businesses — here are some names I've had the pleasure of building for.</p>
+    </div>
+    <div class="brands-row reveal">
+      <div class="brand-logo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        Zawadi
+      </div>
+      <div class="brand-logo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Soulaze
+      </div>
+      <div class="brand-logo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Dixcuss
+      </div>
+      <div class="brand-more">+ many more across industries</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-box reveal">
+      <h2>Let's build something together</h2>
+      <p>Got a project in mind? Whether it's automation, a web app, or a complex integration — I'd love to hear about it.</p>
+      <a href="mailto:samakintunde4@gmail.com" class="btn btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Get in touch
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Built by <a href="#">Sam</a> · Software Engineer &amp; Builder · 2025</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        // stagger children
+        const children = e.target.parentElement?.querySelectorAll('.reveal');
+        if (children) {
+          [...children].forEach((el, i) => {
+            el.style.transitionDelay = `${i * 0.08}s`;
+          });
+        }
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
